@@ -68,7 +68,23 @@ export default function App() {
     setIngesting(true);
     setBannerError("");
     try {
-      await api.runIngestion(false);
+      const needsDownload = chapters.some((c) => !c.ingested);
+      if (needsDownload) {
+        try {
+          const res = await api.adminNcertFetch(false);
+          if (res?.status === "failed" && Array.isArray(res.errors) && res.errors.length > 0) {
+            setBannerError(`NCERT sync failed: ${res.errors[0]}`);
+          }
+        } catch (fetchErr) {
+          if (String(fetchErr?.message || "").toLowerCase().includes("unauthorized")) {
+            await api.runIngestion(false);
+          } else {
+            throw fetchErr;
+          }
+        }
+      } else {
+        await api.runIngestion(false);
+      }
       await loadInitial();
     } catch (err) {
       setBannerError(err.message);

@@ -24,6 +24,10 @@ export default function CreatePaper({
   const [error, setError] = useState("");
 
   const activeTemplate = templates.find((t) => t.template_id === selectedTemplateId);
+  const unindexedSelected = selectedChapters.filter((name) => {
+    const ch = chapters.find((item) => item.name === name);
+    return !ch || !ch.ingested;
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -118,6 +122,14 @@ export default function CreatePaper({
         selected={selectedChapters}
         onChange={setSelectedChapters}
       />
+
+      {unindexedSelected.length > 0 && (
+        <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+          Selected chapter(s) not indexed yet: <strong>{unindexedSelected.join(", ")}</strong>. Wait
+          for textbook indexing to finish or click <strong>Sync / Verify Textbook Ingestion</strong>{" "}
+          on the Dashboard first so questions can be grounded in NCERT passages.
+        </div>
+      )}
 
       {error && (
         <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">

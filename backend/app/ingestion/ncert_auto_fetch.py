@@ -7,11 +7,18 @@ import os
 from pathlib import Path
 import re
 import shutil
+import socket
+import ssl
 import subprocess
+import tempfile
+import threading
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 import uuid
 
+import certifi
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
 import pymupdf
 import requests
 from sqlalchemy.orm import Session
@@ -33,7 +40,10 @@ NCERT_PORTAL_URL = "https://ncert.nic.in/textbook.php"
 NCERT_MATH_CATALOGUE_URL = "https://ncert.nic.in/textbook.php?jemh1=0-14"
 NCERT_PDF_BASE = "https://ncert.nic.in/textbook/pdf"
 ALLOWED_DOMAINS = {"ncert.nic.in", "www.ncert.nic.in"}
-REQUEST_HEADERS = {"User-Agent": "Vidhya-NCERT-Academic-Indexer/1.0"}
+REQUEST_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; Vidhya-NCERT-Academic-Indexer/1.0)"}
+
+_AIA_LOCK = threading.Lock()
+_AIA_BUNDLE_CACHE: Dict[str, str] = {}
 
 
 def is_authorized_ncert_url(url: str) -> bool:
@@ -41,20 +51,88 @@ def is_authorized_ncert_url(url: str) -> bool:
     return parsed.scheme == "https" and (parsed.hostname or "").lower() in ALLOWED_DOMAINS
 
 
-def _fetch_url_bytes(url: str, timeout: int = 35) -> Tuple[Optional[bytes], str]:
-    """Fetch HTTPS bytes from an authorized NCERT domain, with Windows trust-store fallback."""
+def _get_aia_ca_bundle(hostname: str) -> Optional[str]:
+    """Build a strict certifi CA bundle augmented with RFC 5280 AIA caIssuers intermediate cert."""
+    host = (hostname or "").lower()
+    if host not in ALLOWED_DOMAINS:
+        return None
+    with _AIA_LOCK:
+        cached = _AIA_BUNDLE_CACHE.get(host)
+        if cached and Path(cached).exists():
+            return cached
+
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        with socket.create_connection((host, 443), timeout=15) as raw_sock:
+            with ctx.wrap_socket(raw_sock, server_hostname=host) as tls_sock:
+                leaf_der = tls_sock.getpeercert(binary_form=True)
+        if not leaf_der:
+            return None
+
+        leaf = x509.load_der_x509_certificate(leaf_der)
+        aia_urls: List[str] = []
+        for ext in leaf.extensions:
+            if isinstance(ext.value, x509.AuthorityInformationAccess):
+                for desc in ext.value:
+                    if desc.access_method.dotted_string == "1.3.6.1.5.5.7.48.2":
+                        loc = str(getattr(desc.access_location, "value", "") or "").strip()
+                        if loc.startswith(("http://", "https://")):
+                            aia_urls.append(loc)
+        if not aia_urls:
+            return None
+
+        pem_blocks: List[bytes] = []
+        for aia_url in aia_urls:
+            resp = requests.get(aia_url, headers=REQUEST_HEADERS, timeout=15)
+            if resp.status_code != 200 or not resp.content or len(resp.content) > 65_536:
+                continue
+            raw_cert = resp.content
+            cert = (
+                x509.load_pem_x509_certificate(raw_cert)
+                if b"-----BEGIN CERTIFICATE-----" in raw_cert
+                else x509.load_der_x509_certificate(raw_cert)
+            )
+            pem_blocks.append(cert.public_bytes(serialization.Encoding.PEM))
+
+        if not pem_blocks:
+            return None
+
+        base_ca = Path(certifi.where()).read_bytes()
+        tmp = tempfile.NamedTemporaryFile(mode="wb", prefix="vidhya_aia_", suffix=".pem", delete=False)
+        try:
+            tmp.write(base_ca + b"\n" + b"\n".join(pem_blocks))
+        finally:
+            tmp.close()
+
+        _AIA_BUNDLE_CACHE[host] = tmp.name
+        return tmp.name
+
+
+def _fetch_url_bytes(url: str, timeout: int = 45) -> Tuple[Optional[bytes], str]:
+    """Fetch HTTPS bytes from an authorized NCERT domain with strict AIA chain resolution."""
     if not is_authorized_ncert_url(url):
         return None, f"Blocked unauthorized URL domain: {url}"
 
+    hostname = (urlparse(url).hostname or "").lower()
     last_err = ""
-    for attempt in range(2):
+    for _attempt in range(2):
+        verify_path: Any = _AIA_BUNDLE_CACHE.get(hostname) or True
         try:
-            resp = requests.get(url, headers=REQUEST_HEADERS, timeout=timeout)
+            resp = requests.get(url, headers=REQUEST_HEADERS, verify=verify_path, timeout=timeout)
             if resp.status_code == 200:
                 return resp.content, ""
             last_err = f"HTTP {resp.status_code}"
         except requests.exceptions.SSLError as exc:
             try:
+                bundle_path = _get_aia_ca_bundle(hostname)
+                if bundle_path:
+                    resp = requests.get(url, headers=REQUEST_HEADERS, verify=bundle_path, timeout=timeout)
+                    if resp.status_code == 200:
+                        return resp.content, ""
+                    last_err = f"HTTP {resp.status_code}"
+                    continue
+
                 if os.name == "nt":
                     tmp_script = (
                         f"$r = Invoke-WebRequest -Uri '{url}' -UseBasicParsing -TimeoutSec {timeout}; "
@@ -74,10 +152,11 @@ def _fetch_url_bytes(url: str, timeout: int = 35) -> Tuple[Optional[bytes], str]
 
                     return base64.b64decode(b64), ""
                 elif shutil.which("curl"):
-                    data = subprocess.check_output(
-                        ["curl", "-fsSL", "--max-time", str(timeout), url],
-                        timeout=timeout + 10,
-                    )
+                    cmd = ["curl", "-fsSL", "-A", REQUEST_HEADERS["User-Agent"], "--max-time", str(timeout)]
+                    if bundle_path:
+                        cmd.extend(["--cacert", bundle_path])
+                    cmd.append(url)
+                    data = subprocess.check_output(cmd, timeout=timeout + 10)
                     return data, ""
                 last_err = f"SSL fetch error: {exc}"
             except Exception as fallback_exc:
