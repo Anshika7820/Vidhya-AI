@@ -51,8 +51,20 @@ def is_authorized_ncert_url(url: str) -> bool:
     return parsed.scheme == "https" and (parsed.hostname or "").lower() in ALLOWED_DOMAINS
 
 
+def _extract_aia_ca_urls(cert: x509.Certificate) -> List[str]:
+    urls: List[str] = []
+    for ext in cert.extensions:
+        if isinstance(ext.value, x509.AuthorityInformationAccess):
+            for desc in ext.value:
+                if desc.access_method.dotted_string == "1.3.6.1.5.5.7.48.2":
+                    loc = str(getattr(desc.access_location, "value", "") or "").strip()
+                    if loc.startswith(("http://", "https://")):
+                        urls.append(loc)
+    return urls
+
+
 def _get_aia_ca_bundle(hostname: str) -> Optional[str]:
-    """Build a strict certifi CA bundle augmented with RFC 5280 AIA caIssuers intermediate cert."""
+    """Build a strict certifi CA bundle augmented with multi-hop RFC 5280 AIA intermediate CAs."""
     host = (hostname or "").lower()
     if host not in ALLOWED_DOMAINS:
         return None
@@ -64,36 +76,42 @@ def _get_aia_ca_bundle(hostname: str) -> Optional[str]:
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-        with socket.create_connection((host, 443), timeout=15) as raw_sock:
+        with socket.create_connection((host, 443), timeout=20) as raw_sock:
             with ctx.wrap_socket(raw_sock, server_hostname=host) as tls_sock:
                 leaf_der = tls_sock.getpeercert(binary_form=True)
         if not leaf_der:
             return None
 
-        leaf = x509.load_der_x509_certificate(leaf_der)
-        aia_urls: List[str] = []
-        for ext in leaf.extensions:
-            if isinstance(ext.value, x509.AuthorityInformationAccess):
-                for desc in ext.value:
-                    if desc.access_method.dotted_string == "1.3.6.1.5.5.7.48.2":
-                        loc = str(getattr(desc.access_location, "value", "") or "").strip()
-                        if loc.startswith(("http://", "https://")):
-                            aia_urls.append(loc)
-        if not aia_urls:
-            return None
-
+        cur_cert: x509.Certificate = x509.load_der_x509_certificate(leaf_der)
         pem_blocks: List[bytes] = []
-        for aia_url in aia_urls:
-            resp = requests.get(aia_url, headers=REQUEST_HEADERS, timeout=15)
-            if resp.status_code != 200 or not resp.content or len(resp.content) > 65_536:
-                continue
-            raw_cert = resp.content
-            cert = (
-                x509.load_pem_x509_certificate(raw_cert)
-                if b"-----BEGIN CERTIFICATE-----" in raw_cert
-                else x509.load_der_x509_certificate(raw_cert)
-            )
-            pem_blocks.append(cert.public_bytes(serialization.Encoding.PEM))
+        seen_urls: set[str] = set()
+
+        # Walk intermediate CA links (e.g., leaf -> YE1 -> Root YE -> ISRG Root X2 in certifi)
+        for _hop in range(5):
+            aia_urls = [u for u in _extract_aia_ca_urls(cur_cert) if u not in seen_urls]
+            if not aia_urls:
+                break
+            next_cert: Optional[x509.Certificate] = None
+            for aia_url in aia_urls:
+                seen_urls.add(aia_url)
+                resp = requests.get(aia_url, headers=REQUEST_HEADERS, timeout=15)
+                if resp.status_code != 200 or not resp.content or len(resp.content) > 65_536:
+                    continue
+                raw_cert = resp.content
+                cert = (
+                    x509.load_pem_x509_certificate(raw_cert)
+                    if b"-----BEGIN CERTIFICATE-----" in raw_cert
+                    else x509.load_der_x509_certificate(raw_cert)
+                )
+                # Anchor trust strictly in certifi roots; never add self-signed roots from AIA
+                if cert.issuer == cert.subject:
+                    continue
+                pem_blocks.append(cert.public_bytes(serialization.Encoding.PEM))
+                next_cert = cert
+                break
+            if next_cert is None:
+                break
+            cur_cert = next_cert
 
         if not pem_blocks:
             return None
@@ -399,7 +417,11 @@ def run_auto_fetch_and_ingest(
     errors: List[str] = []
     chapter_results: List[Dict[str, Any]] = []
 
-    for ch in catalogue["chapters"]:
+    ordered_chapters = sorted(
+        catalogue["chapters"],
+        key=lambda c: (0 if c["number"] in (4, 5, 6) else 1, c["number"]),
+    )
+    for ch in ordered_chapters:
         if target_chapter_code and ch["code"] != target_chapter_code:
             continue
         chapters_checked += 1
@@ -414,7 +436,7 @@ def run_auto_fetch_and_ingest(
 
         # Download if missing or force_download requested
         if force_download or not pdf_path.exists() or pdf_path.stat().st_size < 10_000:
-            content, err = _fetch_url_bytes(source_url, timeout=45)
+            content, err = _fetch_url_bytes(source_url, timeout=60)
             if content and content[:4] == b"%PDF" and len(content) > 10_000:
                 new_hash = hashlib.sha256(content).hexdigest()
                 old_hash = compute_file_hash(pdf_path) if pdf_path.exists() else ""
