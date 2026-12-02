@@ -1,9 +1,37 @@
-import React, { useEffect, useState } from "react";
+import React, { Component, useEffect, useState } from "react";
 import { api } from "./services/api";
 import Home from "./pages/Home";
 import CreatePaper from "./pages/CreatePaper";
 import ReviewPaper from "./pages/ReviewPaper";
 import AdminMonitoring from "./components/AdminMonitoring";
+
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || "Unexpected UI error." };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="max-w-xl mx-auto mt-16 p-6 bg-white rounded-xl border border-rose-200 shadow-sm">
+          <h2 className="text-base font-bold text-rose-800">Application Error</h2>
+          <p className="text-xs text-slate-600 mt-1">{this.state.message}</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold"
+          >
+            Reload App
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export default function App() {
   const [view, setView] = useState("home"); // home | create | review | admin
@@ -24,9 +52,9 @@ export default function App() {
         api.getTemplates(),
         api.listPapers(),
       ]);
-      setChapters(chs);
-      setTemplates(tpls);
-      setPapers(pprs);
+      setChapters(Array.isArray(chs) ? chs : []);
+      setTemplates(Array.isArray(tpls) ? tpls : []);
+      setPapers(Array.isArray(pprs) ? pprs : []);
     } catch (err) {
       setBannerError(err.message);
     }
@@ -155,6 +183,7 @@ export default function App() {
   };
 
   return (
+    <ErrorBoundary>
     <div className="min-h-screen bg-slate-50">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -260,5 +289,6 @@ export default function App() {
         {view === "admin" && <AdminMonitoring />}
       </main>
     </div>
+    </ErrorBoundary>
   );
 }
