@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.config import get_settings
@@ -10,16 +11,20 @@ from app.generation.prompts import SYSTEM_PROMPT, build_generation_prompt, build
 from app.security import generic_error_message, scrub_model_leaks
 
 
+def _clean_secret(val: str) -> str:
+    return (val or "").strip().strip('"').strip("'").strip()
+
+
 def is_ai_configured() -> bool:
     settings = get_settings()
-    provider = settings.llm_provider.strip().lower()
+    provider = _clean_secret(settings.llm_provider).lower()
     key_map = {
         "gemini": settings.gemini_api_key,
         "openai": settings.openai_api_key,
         "groq": settings.groq_api_key,
         "anthropic": settings.anthropic_api_key,
     }
-    return bool((key_map.get(provider) or "").strip())
+    return bool(_clean_secret(key_map.get(provider) or ""))
 
 
 def _extract_json_object(raw: str) -> Dict[str, Any]:
@@ -191,79 +196,99 @@ def _generate_deterministic_mock_candidate(
 
 def _call_llm(user_prompt: str) -> str:
     settings = get_settings()
-    provider = settings.llm_provider.strip().lower()
-    model = settings.llm_model.strip()
+    provider = _clean_secret(settings.llm_provider).lower()
+    model = _clean_secret(settings.llm_model)
+    last_exc: Optional[Exception] = None
 
-    try:
-        if provider == "gemini":
-            if not settings.gemini_api_key:
-                raise RuntimeError("Missing API key")
-            from google import genai
-            from google.genai import types
+    for attempt in range(2):
+        try:
+            if provider == "gemini":
+                api_key = _clean_secret(settings.gemini_api_key)
+                if not api_key:
+                    raise RuntimeError("Missing API key")
+                from google import genai
+                from google.genai import types
 
-            client = genai.Client(api_key=settings.gemini_api_key)
-            resp = client.models.generate_content(
-                model=model,
-                contents=user_prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
+                client = genai.Client(
+                    api_key=api_key,
+                    http_options=types.HttpOptions(timeout=max(5000, int(settings.ai_timeout_seconds * 1000))),
+                )
+                cfg_kwargs: Dict[str, Any] = {
+                    "system_instruction": SYSTEM_PROMPT,
+                    "temperature": 0.6,
+                    "response_mime_type": "application/json",
+                }
+                if "2.5" in model and hasattr(types, "ThinkingConfig"):
+                    cfg_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+                resp = client.models.generate_content(
+                    model=model,
+                    contents=user_prompt,
+                    config=types.GenerateContentConfig(**cfg_kwargs),
+                )
+                return resp.text or ""
+
+            if provider == "openai":
+                api_key = _clean_secret(settings.openai_api_key)
+                if not api_key:
+                    raise RuntimeError("Missing API key")
+                from openai import OpenAI
+
+                client = OpenAI(api_key=api_key, timeout=settings.ai_timeout_seconds)
+                resp = client.chat.completions.create(
+                    model=model,
                     temperature=0.6,
-                    response_mime_type="application/json",
-                ),
-            )
-            return resp.text or ""
+                    response_format={"type": "json_object"},
+                    messages=[
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                )
+                return resp.choices[0].message.content or ""
 
-        if provider == "openai":
-            if not settings.openai_api_key:
-                raise RuntimeError("Missing API key")
-            from openai import OpenAI
+            if provider == "groq":
+                api_key = _clean_secret(settings.groq_api_key)
+                if not api_key:
+                    raise RuntimeError("Missing API key")
+                from groq import Groq
 
-            client = OpenAI(api_key=settings.openai_api_key, timeout=settings.ai_timeout_seconds)
-            resp = client.chat.completions.create(
-                model=model,
-                temperature=0.6,
-                response_format={"type": "json_object"},
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-            )
-            return resp.choices[0].message.content or ""
+                client = Groq(api_key=api_key, timeout=settings.ai_timeout_seconds)
+                resp = client.chat.completions.create(
+                    model=model,
+                    temperature=0.6,
+                    response_format={"type": "json_object"},
+                    messages=[
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                )
+                return resp.choices[0].message.content or ""
 
-        if provider == "groq":
-            if not settings.groq_api_key:
-                raise RuntimeError("Missing API key")
-            from groq import Groq
+            if provider == "anthropic":
+                api_key = _clean_secret(settings.anthropic_api_key)
+                if not api_key:
+                    raise RuntimeError("Missing API key")
+                from anthropic import Anthropic
 
-            client = Groq(api_key=settings.groq_api_key, timeout=settings.ai_timeout_seconds)
-            resp = client.chat.completions.create(
-                model=model,
-                temperature=0.6,
-                response_format={"type": "json_object"},
-                messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-            )
-            return resp.choices[0].message.content or ""
+                client = Anthropic(api_key=api_key, timeout=settings.ai_timeout_seconds)
+                resp = client.messages.create(
+                    model=model,
+                    max_tokens=1500,
+                    system=SYSTEM_PROMPT,
+                    messages=[{"role": "user", "content": user_prompt}],
+                )
+                return resp.content[0].text if resp.content else ""
 
-        if provider == "anthropic":
-            if not settings.anthropic_api_key:
-                raise RuntimeError("Missing API key")
-            from anthropic import Anthropic
+            raise RuntimeError("Unsupported provider configuration")
+        except Exception as exc:
+            last_exc = exc
+            err_l = str(exc).lower()
+            is_transient = any(tok in err_l for tok in ("429", "resource_exhausted", "503", "unavailable", "timeout"))
+            if attempt == 0 and is_transient:
+                time.sleep(1.5)
+                continue
+            raise RuntimeError(generic_error_message()) from exc
 
-            client = Anthropic(api_key=settings.anthropic_api_key, timeout=settings.ai_timeout_seconds)
-            resp = client.messages.create(
-                model=model,
-                max_tokens=1500,
-                system=SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": user_prompt}],
-            )
-            return resp.content[0].text if resp.content else ""
-
-        raise RuntimeError("Unsupported provider configuration")
-    except Exception as exc:
-        raise RuntimeError(generic_error_message()) from exc
+    raise RuntimeError(generic_error_message()) from last_exc
 
 
 def generate_question_candidate(

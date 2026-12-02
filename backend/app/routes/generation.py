@@ -46,7 +46,10 @@ def generate_paper(paper_id: str, db: Session = Depends(get_db)):
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except RuntimeError:
-        raise HTTPException(status_code=503, detail=generic_error_message())
+        raise HTTPException(
+            status_code=503,
+            detail="AI service unavailable or rate-limited. Check AI & RAG Monitoring -> AI Connectivity and try again.",
+        )
 
 
 @router.get("/{paper_id}", response_model=PaperOut)
@@ -64,4 +67,7 @@ def regenerate_unlocked(paper_id: str, db: Session = Depends(get_db)):
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except RuntimeError:
-        raise HTTPException(status_code=503, detail=generic_error_message())
+        raise HTTPException(
+            status_code=503,
+            detail="AI service unavailable or rate-limited. Check AI & RAG Monitoring -> AI Connectivity and try again.",
+        )

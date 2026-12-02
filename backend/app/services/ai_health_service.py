@@ -39,6 +39,21 @@ def record_ai_event(
         db.rollback()
 
 
+def _classify_safe_ai_error(exc: Exception) -> tuple[str, str]:
+    """Return a sanitized (category, safe_message) without ever leaking model, provider, or keys."""
+    root = exc.__cause__ or exc
+    txt = scrub_model_leaks(f"{type(root).__name__}: {root}").lower()
+    if any(k in txt for k in ("api_key_invalid", "api key not valid", "invalid api key", "401", "403", "unauthorized", "permission")):
+        return "invalid_api_key", "AI API key was rejected. Verify your API key in server environment settings."
+    if any(k in txt for k in ("429", "resource_exhausted", "quota", "rate limit", "too many requests")):
+        return "quota_exceeded", "AI API quota or rate limit exceeded. Wait briefly, check quota, or set AI_MOCK_MODE=true."
+    if any(k in txt for k in ("404", "not_found", "not found", "unsupported")):
+        return "model_unavailable", "Configured AI model is unavailable for this API key."
+    if "timeout" in txt or "timed out" in txt:
+        return "timeout", "AI request timed out. Please retry."
+    return "connection_or_timeout", "Live AI connectivity check failed. Verify API key and network access."
+
+
 def run_connectivity_check(db: Session) -> Dict[str, Any]:
     """Perform a minimal structured JSON verification request if credentials are configured."""
     settings = get_settings()
@@ -73,16 +88,17 @@ def run_connectivity_check(db: Session) -> Dict[str, Any]:
             if json_ok
             else "Live AI responded, but JSON schema verification failed.",
         }
-    except Exception:
+    except Exception as exc:
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        record_ai_event(db, mode="live", success=False, latency_ms=elapsed_ms, error_category="connection_or_timeout")
+        category, safe_msg = _classify_safe_ai_error(exc)
+        record_ai_event(db, mode="live", success=False, latency_ms=elapsed_ms, error_category=category)
         return {
             "configured": True,
             "mock_mode": bool(settings.ai_mock_mode),
             "connection_status": "UNREACHABLE",
             "json_valid": False,
             "latency_ms": round(elapsed_ms, 2),
-            "message": "Live AI connectivity check failed. Verify API key and network access.",
+            "message": safe_msg,
         }
 
 
