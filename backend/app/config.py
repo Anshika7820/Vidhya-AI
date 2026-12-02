@@ -1,5 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent  # backend/
@@ -49,6 +51,18 @@ class Settings(BaseSettings):
     questions_dir: str = str(BASE_DIR / "data" / "textbook_questions")
     templates_dir: str = str(REPO_ROOT / "templates")
     generated_dir: str = str(REPO_ROOT / "generated")
+
+    @field_validator("ai_mock_mode", "auto_fetch_enabled", mode="before")
+    @classmethod
+    def _parse_lenient_bool(cls, v: Any) -> bool:
+        if isinstance(v, bool):
+            return v
+        s = str(v or "").strip().lower()
+        if s.startswith("true") or s.startswith("1") or s.startswith("yes"):
+            return True
+        if s.startswith("false") or s.startswith("0") or s.startswith("no") or not s:
+            return False
+        raise ValueError(f"Invalid boolean setting: {v!r}")
 
 
 NCERT_CHAPTERS = [
