@@ -1,6 +1,7 @@
 """Automatic NCERT Class X Mathematics textbook discovery, validation, and hash-diff fetcher."""
 
 from datetime import datetime, timezone
+import gc
 import hashlib
 from pathlib import Path
 import re
@@ -405,6 +406,7 @@ def run_auto_fetch_and_ingest(
             chunks_created += c_cnt
             questions_extracted += q_cnt
             chapter_results.append({"chapter": ch["name"], "status": "updated", "chunks": c_cnt, "questions": q_cnt})
+            gc.collect()
         except Exception as exc:
             err_msg = f"Processing failed: {exc}"
             errors.append(f"{ch['name']}: {err_msg}")
