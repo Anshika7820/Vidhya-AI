@@ -1,0 +1,50 @@
+{
+  "template_id": "unit_test",
+  "name": "Unit Test",
+  "description": "25-mark periodic assessment covering MCQs, Short Answer, Long Answer, and Case-Based questions.",
+  "total_marks": 25,
+  "time_allowed": "1 Hour",
+  "instructions": [
+    "All questions are compulsory.",
+    "Section A contains 5 MCQs of 1 mark each.",
+    "Section B contains 4 Short Answer questions of 2 marks each.",
+    "Section C contains 2 Long Answer questions of 3 marks each.",
+    "Section D contains 1 Case-Based question of 6 marks (sub-parts: 1, 2, 3 marks)."
+  ],
+  "configurable_question_count": false,
+  "sections": [
+    {
+      "name": "A",
+      "title": "Section A (Multiple Choice Questions)",
+      "marks_per_question": 1,
+      "question_types": {
+        "mcq": 5
+      }
+    },
+    {
+      "name": "B",
+      "title": "Section B (Short Answer Questions)",
+      "marks_per_question": 2,
+      "question_types": {
+        "short_answer": 4
+      }
+    },
+    {
+      "name": "C",
+      "title": "Section C (Long Answer Questions)",
+      "marks_per_question": 3,
+      "question_types": {
+        "long_answer": 2
+      }
+    },
+    {
+      "name": "D",
+      "title": "Section D (Case-Based Question)",
+      "marks_per_question": 6,
+      "question_types": {
+        "case_based": 1
+      },
+      "sub_question_marks": [1, 2, 3]
+    }
+  ]
+}

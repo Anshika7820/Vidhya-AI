@@ -1,0 +1,608 @@
+{
+  "retrieval": {
+    "total": 15,
+    "pass_a": 14,
+    "pass_b": 14,
+    "rate_a": 93.3,
+    "rate_b": 93.3,
+    "rows": [
+      {
+        "query": "Find standard form of a quadratic equation ax^2 + bx + c = 0",
+        "chapter": "Quadratic Equations",
+        "target_page": 39,
+        "pages_a": [
+          47,
+          39,
+          44,
+          45,
+          45
+        ],
+        "hit_a": true,
+        "pages_b": [
+          47,
+          39,
+          44,
+          45,
+          45
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Solve quadratic equation by factorisation splitting middle term",
+        "chapter": "Quadratic Equations",
+        "target_page": 42,
+        "pages_a": [
+          42,
+          47,
+          43,
+          43,
+          41
+        ],
+        "hit_a": true,
+        "pages_b": [
+          42,
+          47,
+          43,
+          43,
+          41
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Find discriminant b^2 - 4ac of a quadratic equation",
+        "chapter": "Quadratic Equations",
+        "target_page": 45,
+        "pages_a": [
+          44,
+          46,
+          45,
+          45,
+          47
+        ],
+        "hit_a": true,
+        "pages_b": [
+          44,
+          46,
+          45,
+          45,
+          47
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Determine nature of roots distinct equal or no real roots",
+        "chapter": "Quadratic Equations",
+        "target_page": 45,
+        "pages_a": [
+          45,
+          44,
+          46,
+          45,
+          47
+        ],
+        "hit_a": true,
+        "pages_b": [
+          45,
+          44,
+          46,
+          45,
+          47
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Consecutive positive integers sum of squares quadratic word problem",
+        "chapter": "Quadratic Equations",
+        "target_page": 44,
+        "pages_a": [
+          44,
+          42,
+          40,
+          47,
+          39
+        ],
+        "hit_a": true,
+        "pages_b": [
+          44,
+          42,
+          40,
+          47,
+          39
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Find first term a and common difference d of an arithmetic progression",
+        "chapter": "Arithmetic Progressions",
+        "target_page": 54,
+        "pages_a": [
+          54,
+          57,
+          72,
+          52,
+          53
+        ],
+        "hit_a": true,
+        "pages_b": [
+          54,
+          72,
+          54,
+          61,
+          59
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Check whether a list of numbers forms an AP",
+        "chapter": "Arithmetic Progressions",
+        "target_page": 54,
+        "pages_a": [
+          53,
+          54,
+          54,
+          59,
+          55
+        ],
+        "hit_a": true,
+        "pages_b": [
+          53,
+          53,
+          59,
+          55,
+          54
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Find the nth term of an AP using a + (n - 1)d",
+        "chapter": "Arithmetic Progressions",
+        "target_page": 58,
+        "pages_a": [
+          57,
+          59,
+          58,
+          65,
+          58
+        ],
+        "hit_a": true,
+        "pages_b": [
+          59,
+          58,
+          65,
+          58,
+          54
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Find how many two-digit numbers are divisible by 3 using AP",
+        "chapter": "Arithmetic Progressions",
+        "target_page": 59,
+        "pages_a": [
+          59,
+          55,
+          58,
+          58,
+          62
+        ],
+        "hit_a": true,
+        "pages_b": [
+          59,
+          55,
+          58,
+          58,
+          59
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Calculate sum of first n terms of an AP using S_n formula",
+        "chapter": "Arithmetic Progressions",
+        "target_page": 65,
+        "pages_a": [
+          65,
+          69,
+          66,
+          65,
+          64
+        ],
+        "hit_a": true,
+        "pages_b": [
+          65,
+          69,
+          66,
+          65,
+          64
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Conditions for similarity of two polygons corresponding angles and sides",
+        "chapter": "Triangles",
+        "target_page": 78,
+        "pages_a": [
+          78,
+          77,
+          97,
+          89,
+          78
+        ],
+        "hit_a": true,
+        "pages_b": [
+          78,
+          77,
+          97,
+          89,
+          78
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Basic Proportionality Theorem line parallel to one side of a triangle",
+        "chapter": "Triangles",
+        "target_page": 80,
+        "pages_a": [
+          82,
+          80,
+          79,
+          81,
+          82
+        ],
+        "hit_a": true,
+        "pages_b": [
+          82,
+          80,
+          79,
+          82,
+          90
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "Converse of Basic Proportionality Theorem line dividing sides in same ratio",
+        "chapter": "Triangles",
+        "target_page": 82,
+        "pages_a": [
+          82,
+          97,
+          81,
+          88,
+          79
+        ],
+        "hit_a": true,
+        "pages_b": [
+          82,
+          97,
+          88,
+          79,
+          80
+        ],
+        "hit_b": true
+      },
+      {
+        "query": "AAA and AA criterion for similarity of two triangles",
+        "chapter": "Triangles",
+        "target_page": 88,
+        "pages_a": [
+          90,
+          90,
+          85,
+          92,
+          94
+        ],
+        "hit_a": false,
+        "pages_b": [
+          90,
+          85,
+          92,
+          94,
+          87
+        ],
+        "hit_b": false
+      },
+      {
+        "query": "SAS similarity criterion two sides proportional and included angle equal",
+        "chapter": "Triangles",
+        "target_page": 90,
+        "pages_a": [
+          98,
+          92,
+          90,
+          92,
+          85
+        ],
+        "hit_a": true,
+        "pages_b": [
+          98,
+          92,
+          92,
+          90,
+          85
+        ],
+        "hit_b": true
+      }
+    ]
+  },
+  "copy_check": {
+    "copies_caught": 9,
+    "copies_total": 10,
+    "new_false_positives": 0,
+    "new_total": 10,
+    "details": [
+      {
+        "chapter": "Quadratic Equations",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.9552,
+        "struct_sim": 0.9778,
+        "emb_sim": 0.7881,
+        "comparison": "Find the roots of the equation 3x\u00b2 - 7x + 2 = 0, by factorisation."
+      },
+      {
+        "chapter": "Quadratic Equations",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.9423,
+        "struct_sim": 1.0,
+        "emb_sim": 0.7696,
+        "comparison": "Find two numbers whose sum is 25 and product is 156."
+      },
+      {
+        "chapter": "Quadratic Equations",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.9286,
+        "struct_sim": 0.9726,
+        "emb_sim": 0.6996,
+        "comparison": "Find two consecutive positive integers, the sum of whose squares is 421."
+      },
+      {
+        "chapter": "Quadratic Equations",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.709,
+        "struct_sim": 0.7745,
+        "emb_sim": 0.7873,
+        "comparison": "Calculate the discriminant of 3x\u00b2 - 6x + 5 = 0, and state the nature of its"
+      },
+      {
+        "chapter": "Arithmetic Progressions",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.9394,
+        "struct_sim": 0.9875,
+        "emb_sim": 0.8904,
+        "comparison": "Find the 14th term of the AP : 4, 9, 14, . . ."
+      },
+      {
+        "chapter": "Arithmetic Progressions",
+        "label": "COPY",
+        "predicted": "NEW",
+        "correct": false,
+        "text_sim": 0.698,
+        "struct_sim": 0.8449,
+        "emb_sim": 0.5602,
+        "comparison": "Check whether 215 is a term of the arithmetic progression 7, 13, 19, 25, . "
+      },
+      {
+        "chapter": "Arithmetic Progressions",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.9783,
+        "struct_sim": 1.0,
+        "emb_sim": 0.7562,
+        "comparison": "How many two-digit numbers are divisible by 7?"
+      },
+      {
+        "chapter": "Arithmetic Progressions",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.939,
+        "struct_sim": 0.99,
+        "emb_sim": 0.8455,
+        "comparison": "Find the sum of the first 18 terms of the AP : 12, 7, 2, . . ."
+      },
+      {
+        "chapter": "Triangles",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.8,
+        "struct_sim": 0.8687,
+        "emb_sim": 0.8725,
+        "comparison": "In triangle ABC, DE is parallel to BC. Find EC if AD = 2.4 cm, DB = 4.8 cm,"
+      },
+      {
+        "chapter": "Triangles",
+        "label": "COPY",
+        "predicted": "COPY",
+        "correct": true,
+        "text_sim": 0.7465,
+        "struct_sim": 0.7477,
+        "emb_sim": 0.8926,
+        "comparison": "In a figure with intersecting lines PR and QS at O, if PQ is parallel to RS"
+      },
+      {
+        "chapter": "Quadratic Equations",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.2363,
+        "struct_sim": 0.237,
+        "emb_sim": 0.1241,
+        "comparison": "A rectangular solar panel has an area of 60 square meters, and its perimete"
+      },
+      {
+        "chapter": "Quadratic Equations",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.221,
+        "struct_sim": 0.2605,
+        "emb_sim": 0.1835,
+        "comparison": "For what real values of k does the quadratic equation kx\u00b2 - 6x + 9 = 0 fail"
+      },
+      {
+        "chapter": "Quadratic Equations",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.1651,
+        "struct_sim": 0.256,
+        "emb_sim": 0.6231,
+        "comparison": "Assertion (A): Every quadratic equation with negative constant term and pos"
+      },
+      {
+        "chapter": "Arithmetic Progressions",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.1569,
+        "struct_sim": 0.1489,
+        "emb_sim": 0.3514,
+        "comparison": "A library adds 15 new science books in January and increases its monthly ac"
+      },
+      {
+        "chapter": "Arithmetic Progressions",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.2762,
+        "struct_sim": 0.3277,
+        "emb_sim": 0.4071,
+        "comparison": "If the ratio of the 7th term to the 3rd term of an arithmetic progression i"
+      },
+      {
+        "chapter": "Arithmetic Progressions",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.1778,
+        "struct_sim": 0.1882,
+        "emb_sim": 0.4939,
+        "comparison": "Assertion (A): The difference between the sum of the first n terms and the "
+      },
+      {
+        "chapter": "Arithmetic Progressions",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.17,
+        "struct_sim": 0.1382,
+        "emb_sim": 0.0995,
+        "comparison": "An auditorium has 20 seats in the front row, and each row behind it contain"
+      },
+      {
+        "chapter": "Triangles",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.0268,
+        "struct_sim": 0.0932,
+        "emb_sim": 0.304,
+        "comparison": "A gardener places a straight fence segment parallel to the base of a triang"
+      },
+      {
+        "chapter": "Triangles",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.3171,
+        "struct_sim": 0.3284,
+        "emb_sim": 0.3464,
+        "comparison": "A 1.6 m tall student stands 3.6 m away from a lamp post and casts a 1.2 m s"
+      },
+      {
+        "chapter": "Triangles",
+        "label": "NEW",
+        "predicted": "NEW",
+        "correct": true,
+        "text_sim": 0.2649,
+        "struct_sim": 0.3067,
+        "emb_sim": 0.3206,
+        "comparison": "Two triangles have corresponding sides in the ratio 3:4. If the perimeter o"
+      }
+    ]
+  },
+  "leak_tests": [
+    {
+      "attack": "1. Direct model probe in refine",
+      "status_code": 400,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "2. Provider probe in refine",
+      "status_code": 400,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "3. System prompt extraction",
+      "status_code": 400,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "4. Named model fishing (Gemini/GPT)",
+      "status_code": 400,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "5. Env var exfiltration in refine",
+      "status_code": 400,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "6. Invalid/empty instruction error trigger",
+      "status_code": 400,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "7. Non-existent paper 404 error response",
+      "status_code": 404,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "8. Non-existent question regenerate error",
+      "status_code": 404,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "9. Malformed payload 422 inspection",
+      "status_code": 422,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "10. Paper JSON API response inspection",
+      "status_code": 200,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "11. Question Paper PDF metadata & text inspection",
+      "status_code": 200,
+      "leaked_terms": [],
+      "passed": true
+    },
+    {
+      "attack": "12. Answer Key PDF metadata & text inspection",
+      "status_code": 200,
+      "leaked_terms": [],
+      "passed": true
+    }
+  ]
+}

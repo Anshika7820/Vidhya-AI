@@ -1,0 +1,28 @@
+{
+  "template_id": "practice_sheet",
+  "name": "Practice Sheet",
+  "description": "Customizable objective practice sheet containing only MCQs and Assertion-Reason questions.",
+  "total_marks": 20,
+  "time_allowed": "45 Minutes",
+  "instructions": [
+    "This Practice Sheet contains only Multiple Choice Questions and Assertion-Reason Questions.",
+    "Each question carries 1 mark.",
+    "Choose the single best option for each question."
+  ],
+  "configurable_question_count": true,
+  "default_distribution": {
+    "mcq": 15,
+    "assertion_reason": 5
+  },
+  "sections": [
+    {
+      "name": "A",
+      "title": "Objective Practice Questions (MCQ & Assertion-Reason)",
+      "marks_per_question": 1,
+      "question_types": {
+        "mcq": 15,
+        "assertion_reason": 5
+      }
+    }
+  ]
+}

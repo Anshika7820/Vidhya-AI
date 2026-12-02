@@ -1,0 +1,61 @@
+{
+  "template_id": "cbse_board",
+  "name": "CBSE Board Paper",
+  "description": "Official CBSE Class 10 Mathematics Standard/Basic 80-mark pattern with 38 questions across Sections A-E.",
+  "total_marks": 80,
+  "time_allowed": "3 Hours",
+  "instructions": [
+    "This Question Paper has 5 Sections A, B, C, D and E.",
+    "Section A has 20 MCQs (18 MCQs and 2 Assertion-Reason questions) carrying 1 mark each.",
+    "Section B has 5 Short Answer-I (SA-I) questions carrying 2 marks each.",
+    "Section C has 6 Short Answer-II (SA-II) questions carrying 3 marks each.",
+    "Section D has 4 Long Answer (LA) questions carrying 5 marks each.",
+    "Section E has 3 Case-Based integrated units of assessment (4 marks each) with sub-parts of values 1, 1 and 2 marks respectively.",
+    "All questions are compulsory."
+  ],
+  "configurable_question_count": false,
+  "sections": [
+    {
+      "name": "A",
+      "title": "Section A (Multiple Choice & Assertion-Reason Questions)",
+      "marks_per_question": 1,
+      "question_types": {
+        "mcq": 18,
+        "assertion_reason": 2
+      }
+    },
+    {
+      "name": "B",
+      "title": "Section B (Very Short Answer Questions)",
+      "marks_per_question": 2,
+      "question_types": {
+        "short_answer": 5
+      }
+    },
+    {
+      "name": "C",
+      "title": "Section C (Short Answer Questions)",
+      "marks_per_question": 3,
+      "question_types": {
+        "short_answer": 6
+      }
+    },
+    {
+      "name": "D",
+      "title": "Section D (Long Answer Questions)",
+      "marks_per_question": 5,
+      "question_types": {
+        "long_answer": 4
+      }
+    },
+    {
+      "name": "E",
+      "title": "Section E (Case-Based Integrated Units)",
+      "marks_per_question": 4,
+      "question_types": {
+        "case_based": 3
+      },
+      "sub_question_marks": [1, 1, 2]
+    }
+  ]
+}
