@@ -20,6 +20,8 @@ services:
         value: "false"
       - key: AUTO_FETCH_ENABLED
         value: "true"
+      - key: EMBEDDING_BACKEND
+        value: "onnx"
 
   - type: web
     name: vidhya-ai-frontend

@@ -89,6 +89,16 @@ async def safe_global_exception_handler(_request: Request, _exc: Exception):
     return JSONResponse(status_code=500, content={"detail": generic_error_message()})
 
 
+@app.get("/")
+def root():
+    return {
+        "status": "ok",
+        "service": "Vidhya NCERT Class 10 Mathematics Question Paper Generator API",
+        "health": "/api/health",
+        "docs": "/api/docs",
+    }
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok"}

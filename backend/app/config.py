@@ -34,6 +34,7 @@ class Settings(BaseSettings):
 
     # RAG & Vector DB config
     embedding_model: str = "all-MiniLM-L6-v2"
+    embedding_backend: str = "auto"  # auto | sentence_transformers | onnx
     chunk_size_tokens: int = 300
     chunk_overlap_tokens: int = 50
     chroma_persist_dir: str = str(BASE_DIR / "data" / "vector_store")
