@@ -10,7 +10,13 @@ from app.config import get_settings
 
 @lru_cache(maxsize=1)
 def get_embedding_model() -> Any:
+    import torch
     from sentence_transformers import SentenceTransformer
+
+    try:
+        torch.set_num_threads(1)
+    except Exception:
+        pass
 
     settings = get_settings()
     try:

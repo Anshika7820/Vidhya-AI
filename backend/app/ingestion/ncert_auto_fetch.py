@@ -3,8 +3,10 @@
 from datetime import datetime, timezone
 import gc
 import hashlib
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
@@ -52,27 +54,34 @@ def _fetch_url_bytes(url: str, timeout: int = 35) -> Tuple[Optional[bytes], str]
                 return resp.content, ""
             last_err = f"HTTP {resp.status_code}"
         except requests.exceptions.SSLError as exc:
-            # Windows certifi sometimes lacks India NIC intermediate CA; retry via Windows Schannel
             try:
-                tmp_script = (
-                    f"$r = Invoke-WebRequest -Uri '{url}' -UseBasicParsing -TimeoutSec {timeout}; "
-                    f"[Convert]::ToBase64String($r.Content)"
-                )
-                if url.endswith(".php") or "textbook.php" in url:
+                if os.name == "nt":
                     tmp_script = (
                         f"$r = Invoke-WebRequest -Uri '{url}' -UseBasicParsing -TimeoutSec {timeout}; "
-                        f"[Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($r.Content))"
+                        f"[Convert]::ToBase64String($r.Content)"
                     )
-                b64 = subprocess.check_output(
-                    ["powershell", "-NoProfile", "-Command", tmp_script],
-                    text=True,
-                    timeout=timeout + 10,
-                ).strip()
-                import base64
+                    if url.endswith(".php") or "textbook.php" in url:
+                        tmp_script = (
+                            f"$r = Invoke-WebRequest -Uri '{url}' -UseBasicParsing -TimeoutSec {timeout}; "
+                            f"[Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($r.Content))"
+                        )
+                    b64 = subprocess.check_output(
+                        ["powershell", "-NoProfile", "-Command", tmp_script],
+                        text=True,
+                        timeout=timeout + 10,
+                    ).strip()
+                    import base64
 
-                return base64.b64decode(b64), ""
-            except Exception as win_exc:
-                last_err = f"SSL/Windows fetch error: {win_exc}"
+                    return base64.b64decode(b64), ""
+                elif shutil.which("curl"):
+                    data = subprocess.check_output(
+                        ["curl", "-fsSL", "--max-time", str(timeout), url],
+                        timeout=timeout + 10,
+                    )
+                    return data, ""
+                last_err = f"SSL fetch error: {exc}"
+            except Exception as fallback_exc:
+                last_err = f"SSL fallback error: {fallback_exc}"
         except Exception as exc:
             last_err = str(exc)
 

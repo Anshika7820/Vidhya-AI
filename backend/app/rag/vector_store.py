@@ -43,7 +43,7 @@ def upsert_knowledge_chunks(chunks: List[TextChunk], strategy: str = "A") -> int
     if not chunks:
         return 0
     collection = get_knowledge_collection(strategy)
-    batch_size = 64
+    batch_size = 24
     total = 0
     for i in range(0, len(chunks), batch_size):
         batch = chunks[i : i + batch_size]
@@ -72,7 +72,7 @@ def upsert_textbook_questions(questions: List[ExtractedQuestion]) -> int:
     if not questions:
         return 0
     collection = get_textbook_questions_collection()
-    batch_size = 64
+    batch_size = 24
     total = 0
     for i in range(0, len(questions), batch_size):
         batch = questions[i : i + batch_size]
