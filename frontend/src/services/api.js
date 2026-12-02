@@ -1,4 +1,7 @@
-const RAW_ROOT = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+const RAW_ROOT = (import.meta.env.VITE_API_BASE_URL || "")
+  .trim()
+  .replace(/\/+$/, "")
+  .replace(/\/api$/i, "");
 const API_ROOT = RAW_ROOT
   ? /^https?:\/\//i.test(RAW_ROOT)
     ? RAW_ROOT
