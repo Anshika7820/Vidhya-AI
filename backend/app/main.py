@@ -21,6 +21,15 @@ def _warmup_rag_models():
     try:
         get_chroma_client()
         get_embedding_model()
+        if get_settings().auto_fetch_enabled:
+            from app.db import DocumentModel
+
+            db = SessionLocal()
+            try:
+                if db.query(DocumentModel).count() < 14:
+                    run_auto_fetch_and_ingest(db, force_download=False, trigger_source="startup_auto_fetch")
+            finally:
+                db.close()
     except Exception:
         pass
 

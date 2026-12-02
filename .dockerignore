@@ -1,0 +1,9 @@
+.git
+frontend/node_modules
+frontend/dist
+backend/data/textbook/*.pdf
+backend/data/*.db*
+backend/data/vector_store
+backend/.env
+.pytest_cache
+__pycache__

@@ -121,3 +121,27 @@ python backend/eval/run_full_suite_metrics.py
 - **Example of an AI/Automated Mistake Identified & Fixed:**
   1. **SymPy Quadratic Coefficient Regex Bug:** During unit testing, `\b([a-zA-Z])\*\*2` failed to match `2x² - 4x + 3 = 0` because no word boundary `\b` exists between `2` and `x`, silently falling back to `"flagged"` (`symbolic_unparsed`). Caught by `test_sympy_math_verification` and fixed in `backend/app/validation/answer_check.py`.
   2. **Corrupt NCERT PDF Stream (`jemh110.pdf`):** Initial download produced a `zlib` header error returning 0 extracted characters for Chapter 10 while reporting 10 pages; detected via chunk-size verification and resolved by re-fetching `jemh110.pdf` (`14,115` chars, `21` chunks).
+
+---
+
+## 9. Cloud Deployment (Backend on Render + Frontend on Vercel / Render)
+
+This repository includes ready-to-use deployment files (`render.yaml`, `backend/Dockerfile`, `frontend/vercel.json`, `frontend/.env.example`).
+
+### Option A: One-Click Blueprint on Render (Backend + Frontend)
+1. Push your repository to `https://github.com/Anshika7820/Vidhya-AI`.
+2. In **Render Dashboard** $\to$ **New** $\to$ **Blueprint**, connect `Anshika7820/Vidhya-AI` (uses `render.yaml`).
+3. When prompted for secret environment variables on `vidhya-ai-backend`, enter your `GEMINI_API_KEY`.
+4. `AUTO_FETCH_ENABLED=true` automatically fetches and indexes all 14 NCERT chapters into the backend on startup.
+
+### Option B: Separate Backend (Render) + Frontend (Vercel)
+- **Backend (Render Web Service):**
+  - Root Directory: `.`
+  - Build Command: `pip install -r backend/requirements.txt`
+  - Start Command: `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+  - Env Vars: `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.5-flash`, `GEMINI_API_KEY=<your_key>`, `AI_MOCK_MODE=false`, `AUTO_FETCH_ENABLED=true`
+- **Frontend (Vercel):**
+  - Root Directory: `frontend`
+  - Framework Preset: `Vite`
+  - Build Command: `npm run build`, Output Directory: `dist`
+  - Env Var: `VITE_API_BASE_URL=https://<your-render-backend>.onrender.com`
